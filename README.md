@@ -1,507 +1,671 @@
-# `useReducer` Hook in React (Simple Explanation)
+This example shows how to use **`useReducer`** in React to manage multiple form fields (name, password, email, city, address) using a **single state object** instead of creating many `useState` variables.
 
-The **`useReducer`** hook is a React Hook that helps you **manage state** when your component has **multiple related values** or **complex state logic**.
-
-Think of it like this:
-
-* **`useState`** = Good for simple state (one or two values).
-* **`useReducer`** = Better for complex state (many fields, forms, counters, shopping carts, etc.).
+Let's understand it step by step.
 
 ---
 
-# What is `useReducer`?
+# 1. Importing useReducer
 
-`useReducer` is a hook that stores state and updates it using a special function called a **reducer**.
-
-Instead of updating state directly, you **send an action**, and the reducer decides how the state should change.
-
-### Syntax
-
-```jsx
-const [state, dispatch] = useReducer(reducer, initialState);
+```javascript
+import { useReducer } from "react";
 ```
 
-There are **3 important parts**:
+`useReducer` is a React Hook.
 
-1. **state**
+It is used when:
 
-   * Stores all your data.
+* you have many related state values
+* state updates become more complex
+* multiple actions change the state
 
-2. **dispatch**
+Instead of writing:
 
-   * Sends an action to update the state.
-
-3. **reducer**
-
-   * A function that receives the current state and action and returns the new state.
-
----
-
-# Real-Life Example
-
-Imagine you're filling out a registration form.
-
-The form has:
-
-* Name
-* Email
-* Age
-
-Instead of creating three different `useState` hooks,
-
-```jsx
+```javascript
 const [name, setName] = useState("");
+const [password, setPassword] = useState("");
 const [email, setEmail] = useState("");
-const [age, setAge] = useState("");
+const [city, setCity] = useState("");
+const [address, setAddress] = useState("");
 ```
 
-You can store everything in one object using `useReducer`.
+You can keep everything inside one object using `useReducer`.
 
 ---
 
-# Step 1: Define Input Fields
+# 2. Initial State
 
-Our form contains:
-
-* Name
-* Email
-* Age
-
----
-
-# Step 2: Define Default Values (Initial State)
-
-First, create an object containing the default values.
-
-```jsx
-const initialState = {
-  name: "",
-  email: "",
-  age: ""
-};
-```
-
-This object is called the **initial state**.
-
-It means:
-
-* Name is empty
-* Email is empty
-* Age is empty
-
----
-
-# Step 3: Create the Reducer Function
-
-A reducer is a normal JavaScript function.
-
-It receives:
-
-* Current state
-* Action
-
-```jsx
-function reducer(state, action) {
-  switch (action.type) {
-
-    case "SET_NAME":
-      return {
-        ...state,
-        name: action.payload
-      };
-
-    case "SET_EMAIL":
-      return {
-        ...state,
-        email: action.payload
-      };
-
-    case "SET_AGE":
-      return {
-        ...state,
-        age: action.payload
-      };
-
-    default:
-      return state;
-  }
+```javascript
+const emptyData = {
+  name:'',
+  password:'',
+  email:'',
+  city:'',
+  address:''
 }
 ```
 
----
+This is called the **initial state**.
 
-## What does this reducer do?
+It is simply an object containing all the default values.
 
-Whenever we call:
+Initially,
 
-```jsx
-dispatch({
-   type: "SET_NAME",
-   payload: "John"
-});
-```
-
-The reducer receives
-
-```jsx
-action.type
-```
-
-↓
-
-```
-SET_NAME
-```
-
-So it executes
-
-```jsx
-return {
-   ...state,
-   name: action.payload
-}
-```
-
-Now the state becomes
-
-```jsx
+```javascript
 {
-   name: "John",
-   email: "",
-   age: ""
+  name:"",
+  password:"",
+  email:"",
+  city:"",
+  address:""
 }
 ```
 
----
+Imagine this as a box.
 
-# Step 4: Define useReducer Hook
-
-Now connect the reducer with React.
-
-```jsx
-const [state, dispatch] = useReducer(reducer, initialState);
 ```
-
-Here:
-
-```jsx
 state
+
+---------------------
+name      ""
+password  ""
+email     ""
+city      ""
+address   ""
+---------------------
 ```
 
-contains
+---
 
-```jsx
+# 3. Reducer Function
+
+```javascript
+const reducer = (data, action) => {
+    return {
+        ...data,
+        [action.type]: action.val
+    }
+}
+```
+
+This is the most important part.
+
+A reducer always receives two things.
+
+### First parameter
+
+```javascript
+data
+```
+
+This is the **current state**.
+
+Example
+
+```javascript
 {
-   name: "",
-   email: "",
-   age: ""
+  name:"John",
+  password:"",
+  email:"",
+  city:"",
+  address:""
 }
-```
-
-And
-
-```jsx
-dispatch
-```
-
-is used to update the state.
-
----
-
-# Step 5: Create Input Fields
-
-```jsx
-<input
-    type="text"
-    placeholder="Enter Name"
-    value={state.name}
-    onChange={(e) =>
-        dispatch({
-            type: "SET_NAME",
-            payload: e.target.value
-        })
-    }
-/>
-
-<br /><br />
-
-<input
-    type="email"
-    placeholder="Enter Email"
-    value={state.email}
-    onChange={(e) =>
-        dispatch({
-            type: "SET_EMAIL",
-            payload: e.target.value
-        })
-    }
-/>
-
-<br /><br />
-
-<input
-    type="number"
-    placeholder="Enter Age"
-    value={state.age}
-    onChange={(e) =>
-        dispatch({
-            type: "SET_AGE",
-            payload: e.target.value
-        })
-    }
-/>
 ```
 
 ---
 
-# Step 6: Display the Data
+### Second parameter
 
-```jsx
-<h3>Name : {state.name}</h3>
-
-<h3>Email : {state.email}</h3>
-
-<h3>Age : {state.age}</h3>
+```javascript
+action
 ```
 
----
+This tells React **what should change**.
 
-# Complete Example
+For example
 
-```jsx
-import React, { useReducer } from "react";
-
-const initialState = {
-  name: "",
-  email: "",
-  age: ""
-};
-
-function reducer(state, action) {
-  switch (action.type) {
-
-    case "SET_NAME":
-      return {
-        ...state,
-        name: action.payload
-      };
-
-    case "SET_EMAIL":
-      return {
-        ...state,
-        email: action.payload
-      };
-
-    case "SET_AGE":
-      return {
-        ...state,
-        age: action.payload
-      };
-
-    default:
-      return state;
-  }
-}
-
-function App() {
-
-  const [state, dispatch] = useReducer(reducer, initialState);
-
-  return (
-    <div>
-
-      <h2>useReducer Example</h2>
-
-      <input
-        type="text"
-        placeholder="Enter Name"
-        value={state.name}
-        onChange={(e) =>
-          dispatch({
-            type: "SET_NAME",
-            payload: e.target.value
-          })
-        }
-      />
-
-      <br /><br />
-
-      <input
-        type="email"
-        placeholder="Enter Email"
-        value={state.email}
-        onChange={(e) =>
-          dispatch({
-            type: "SET_EMAIL",
-            payload: e.target.value
-          })
-        }
-      />
-
-      <br /><br />
-
-      <input
-        type="number"
-        placeholder="Enter Age"
-        value={state.age}
-        onChange={(e) =>
-          dispatch({
-            type: "SET_AGE",
-            payload: e.target.value
-          })
-        }
-      />
-
-      <hr />
-
-      <h3>Name : {state.name}</h3>
-      <h3>Email : {state.email}</h3>
-      <h3>Age : {state.age}</h3>
-
-    </div>
-  );
-}
-
-export default App;
-```
-
----
-
-# How It Works (Step by Step)
-
-Suppose you type:
-
-```
-Rahul
-```
-
-### Initial State
-
-```jsx
-{
-  name: "",
-  email: "",
-  age: ""
-}
-```
-
-↓
-
-The `onChange` event runs:
-
-```jsx
+```javascript
 dispatch({
-   type: "SET_NAME",
-   payload: "Rahul"
-});
+    type:"name",
+    val:"Rahul"
+})
 ```
 
-↓
+The action becomes
 
-The reducer receives:
-
-```jsx
-state = {
-  name: "",
-  email: "",
-  age: ""
+```javascript
+{
+   type:"name",
+   val:"Rahul"
 }
+```
 
+---
+
+### Inside reducer
+
+```javascript
+return {
+   ...data,
+   [action.type]: action.val
+}
+```
+
+Let's understand each part.
+
+---
+
+## Spread Operator
+
+```javascript
+...data
+```
+
+Copies everything from the current state.
+
+Suppose current state is
+
+```javascript
+{
+ name:"John",
+ password:"123",
+ email:"",
+ city:"",
+ address:""
+}
+```
+
+`...data` copies all of it.
+
+---
+
+## Dynamic Property
+
+```javascript
+[action.type]
+```
+
+If
+
+```javascript
+action.type = "email"
+```
+
+then
+
+```javascript
+[action.type]
+```
+
+becomes
+
+```javascript
+email
+```
+
+So
+
+```javascript
+[action.type]: action.val
+```
+
+becomes
+
+```javascript
+email: "abc@gmail.com"
+```
+
+---
+
+Suppose
+
+Current state
+
+```javascript
+{
+ name:"John",
+ password:"",
+ email:"",
+ city:"",
+ address:""
+}
+```
+
+Action
+
+```javascript
+{
+ type:"city",
+ val:"Delhi"
+}
+```
+
+Reducer returns
+
+```javascript
+{
+ name:"John",
+ password:"",
+ email:"",
+ city:"Delhi",
+ address:""
+}
+```
+
+Only the city changed.
+
+Everything else stayed the same.
+
+---
+
+# 4. Using useReducer
+
+```javascript
+const [state, dispatch] = useReducer(reducer, emptyData)
+```
+
+`useReducer` returns two things.
+
+## state
+
+Contains all the current values.
+
+Example
+
+```javascript
+{
+ name:"John",
+ password:"123",
+ email:"abc@gmail.com",
+ city:"Delhi",
+ address:"India"
+}
+```
+
+---
+
+## dispatch
+
+Used to send an action to the reducer.
+
+Example
+
+```javascript
+dispatch({
+ type:"name",
+ val:"Rahul"
+})
+```
+
+This tells React
+
+> "Go to the reducer and update the name."
+
+---
+
+# 5. Console
+
+```javascript
+console.log(state);
+```
+
+Every time you type something,
+
+React updates the state.
+
+The updated object is printed in the console.
+
+Example
+
+```
+{
+name:"Rahul",
+password:"",
+email:"",
+city:"",
+address:""
+}
+```
+
+---
+
+# 6. First Input
+
+```javascript
+<input
+onChange={(event)=>
+dispatch({
+    val:event.target.value,
+    type:'name'
+})
+}
+type="text"
+placeholder="Enter Name"
+/>
+```
+
+Suppose you type
+
+```
+A
+```
+
+then
+
+```javascript
+event.target.value
+```
+
+is
+
+```javascript
+"A"
+```
+
+Dispatch becomes
+
+```javascript
+dispatch({
+ type:"name",
+ val:"A"
+})
+```
+
+Reducer receives
+
+```javascript
+data
+```
+
+and
+
+```javascript
 action = {
-   type: "SET_NAME",
-   payload: "Rahul"
+ type:"name",
+ val:"A"
 }
 ```
 
-↓
+Reducer returns
 
-Reducer returns:
-
-```jsx
+```javascript
 {
-   ...state,
-   name: "Rahul"
+ name:"A",
+ password:"",
+ email:"",
+ city:"",
+ address:""
 }
-```
-
-↓
-
-New state:
-
-```jsx
-{
-   name: "Rahul",
-   email: "",
-   age: ""
-}
-```
-
-↓
-
-React re-renders the component.
-
-↓
-
-The input displays:
-
-```
-Rahul
 ```
 
 ---
 
-# Why Use `dispatch()` Instead of Updating State Directly?
+Then you type
 
-With `useState`, you update state directly:
-
-```jsx
-setName("Rahul");
+```
+Alex
 ```
 
-With `useReducer`, you send an **action**:
+Reducer returns
 
-```jsx
+```javascript
+{
+ name:"Alex",
+ password:"",
+ email:"",
+ city:"",
+ address:""
+}
+```
+
+---
+
+# 7. Password Input
+
+```javascript
 dispatch({
-    type: "SET_NAME",
-    payload: "Rahul"
-});
+ type:"password",
+ val:event.target.value
+})
 ```
 
-The reducer decides how to update the state. This keeps all update logic in one place, making larger components easier to understand and maintain.
+Suppose you type
+
+```
+12345
+```
+
+Reducer returns
+
+```javascript
+{
+ name:"Alex",
+ password:"12345",
+ email:"",
+ city:"",
+ address:""
+}
+```
+
+Only password changes.
 
 ---
 
-# `useState` vs `useReducer`
+# 8. Email Input
 
-| `useState`                 | `useReducer`                             |
-| -------------------------- | ---------------------------------------- |
-| Simple state               | Complex state                            |
-| One or two variables       | Many related variables                   |
-| Direct update using setter | Update using `dispatch`                  |
-| Easy to learn              | Better for larger applications           |
-| Example: Counter           | Example: Forms, Shopping Cart, Todo List |
+```javascript
+dispatch({
+ type:"email",
+ val:event.target.value
+})
+```
+
+Suppose you type
+
+```
+abc@gmail.com
+```
+
+State becomes
+
+```javascript
+{
+ name:"Alex",
+ password:"12345",
+ email:"abc@gmail.com",
+ city:"",
+ address:""
+}
+```
 
 ---
 
-# Key Terms to Remember
+# 9. City Input
 
-| Term              | Meaning                                                           |
-| ----------------- | ----------------------------------------------------------------- |
-| **State**         | The current data stored by the component                          |
-| **Initial State** | The default values when the component first loads                 |
-| **Reducer**       | A function that decides how the state should change               |
-| **Action**        | An object that describes what update should happen                |
-| **type**          | A string that identifies the action (e.g., `"SET_NAME"`)          |
-| **payload**       | The data needed to perform the update (e.g., the new input value) |
-| **dispatch**      | A function that sends an action to the reducer                    |
+```javascript
+dispatch({
+ type:"city",
+ val:event.target.value
+})
+```
 
-## When should you use `useReducer`?
+State becomes
 
-Use `useReducer` when:
+```javascript
+{
+ name:"Alex",
+ password:"12345",
+ email:"abc@gmail.com",
+ city:"Delhi",
+ address:""
+}
+```
 
-* A form has many input fields.
-* Multiple state values are related.
-* State updates become complex.
-* Different actions (add, update, delete, reset) affect the same state.
+---
 
-For simple cases like a single input or a basic counter, `useState` is usually enough. For larger forms and more complex state management, `useReducer` helps organize your update logic in one place.
+# 10. Address Input
+
+```javascript
+dispatch({
+ type:"address",
+ val:event.target.value
+})
+```
+
+State becomes
+
+```javascript
+{
+ name:"Alex",
+ password:"12345",
+ email:"abc@gmail.com",
+ city:"Delhi",
+ address:"India"
+}
+```
+
+---
+
+# 11. Displaying Values
+
+```javascript
+<ul>
+    <li>Name:{state.name}</li>
+    <li>Password:{state.password}</li>
+    <li>Email:{state.email}</li>
+    <li>City:{state.city}</li>
+    <li>Address:{state.address}</li>
+</ul>
+```
+
+Whenever state changes,
+
+React automatically updates the UI.
+
+If state is
+
+```javascript
+{
+ name:"Alex",
+ password:"12345",
+ email:"abc@gmail.com",
+ city:"Delhi",
+ address:"India"
+}
+```
+
+The page shows
+
+```
+Name : Alex
+
+Password : 12345
+
+Email : abc@gmail.com
+
+City : Delhi
+
+Address : India
+```
+
+No page refresh is needed.
+
+---
+
+# 12. Button
+
+```javascript
+<button onClick={() => console.log(state)}>
+Add Details
+</button>
+```
+
+When clicked,
+
+the entire state object is printed.
+
+Example
+
+```javascript
+{
+ name:"Alex",
+ password:"12345",
+ email:"abc@gmail.com",
+ city:"Delhi",
+ address:"India"
+}
+```
+
+---
+
+# Flow of the Program
+
+```
+User types in input
+        │
+        ▼
+onChange event runs
+        │
+        ▼
+dispatch({
+ type:"name",
+ val:"Alex"
+})
+        │
+        ▼
+Reducer receives action
+        │
+        ▼
+Creates new state
+        │
+        ▼
+React updates state
+        │
+        ▼
+Component re-renders
+        │
+        ▼
+Updated values appear on screen
+```
+
+---
+
+# Why `[action.type]` Is Useful
+
+Without it, you would need separate logic for each field:
+
+```javascript
+if(action.type === "name"){
+   return {...data, name: action.val}
+}
+
+if(action.type === "password"){
+   return {...data, password: action.val}
+}
+
+if(action.type === "email"){
+   return {...data, email: action.val}
+}
+```
+
+With a dynamic property:
+
+```javascript
+return {
+   ...data,
+   [action.type]: action.val
+}
+```
+
+the same reducer works for **any field**, making the code shorter, cleaner, and easier to maintain.
+
+---
+
+## Summary
+
+* **`emptyData`** stores the initial values of all form fields.
+* **`useReducer(reducer, emptyData)`** creates a single state object and a `dispatch` function.
+* **`dispatch(action)`** sends an action describing what changed.
+* The **reducer** receives the current state and the action, then returns a **new state object**.
+* **`...data`** copies all existing fields so they are not lost.
+* **`[action.type]`** dynamically chooses which property to update (`name`, `email`, `city`, etc.).
+* React updates the state and automatically re-renders the component, so the latest values appear both in the list and in the console.
